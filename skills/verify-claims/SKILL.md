@@ -147,6 +147,10 @@ An explanation that contradicts one of them is the finding.
 - **A cause you can watch happening is still a hypothesis, and a real one does not crowd out a second.** This is hardest exactly when the first cause is genuine, concurrent, and sufficient to explain the symptom.
   Ask what else produces this exact output before closing.
 - **Capture evidence before it is destroyed.** Re-running a red job replaces the view of the failure you are diagnosing, and the new attempt's empty failure set looks exactly like "the diagnostic never ran".
+- **A gap between your model and your measurement is evidence about the model first.** Charging it to the environment — load, contention, a warm cache, a slow runner — is the explanation always available, and it is reached for hardest when the model is your own.
+  A scheduler predicting an even 8-way split measured a 1.63x spread; the fastest shards had run before any other work started, so contention *fit*, and the fit was coincidence — the partitioner had put one expensive item on those bins and two on the rest.
+  Name the reading that would separate the two causes before accepting either; here it was counting expensive items per bin, which cost nothing.
+  An environmental explanation that happens to fit is the one to distrust, because nothing in the environment pushes back on it.
 
 **Name what the probe would show if the hypothesis were false, before running it.** A probe aimed at a hypothesis you have already accepted has its outcome pre-classified: the expected reading confirms, and every other reading is noise.
 A symptom matching a postmortem in the same repository is how a hypothesis gets accepted ahead of any measurement, so the probe runs as a formality and its result is read to close the question rather than to decide it.
