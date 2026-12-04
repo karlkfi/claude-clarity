@@ -38,6 +38,12 @@ It reports *differ*, which is the expensive shape: a plausible refutation of the
 Compare ids instead — `git rev-parse --verify <commit>:<path>` returns the blob id, and a missing path is an error rather than a value, so there is nothing for the comparison to make a verdict out of.
 Keep the `--verify`: the bare form echoes its own argument on stdout, which compares unequal exactly as a difference does.
 
+**A probe that normalizes its own failure manufactures a value that collides with a real state.** *A failed read hands its error to whatever consumes the read* is an error becoming data; this is an error becoming *nothing*, by your own hand.
+`try/except: return ''`, `|| echo ""`, `.get(key)` — each converts a refusal into a default that some legitimate reading also produces, and the collision is what costs you, not the missing text.
+A poller for `refs/pull/<n>/merge` wrapped the lookup in `try/except → ''`; GitHub answered a hard 404, the probe printed an empty sha, and empty was read as "still computing" — the one state that would have resolved itself, so the conclusion was wait rather than act.
+Print what the call actually returned and branch on its status; where a default is genuinely wanted, make it a value no success can produce (`ABSENT`, not `''`).
+The tell that you have one of these: the probe cannot distinguish "asked and was refused" from "asked and the answer is not ready".
+
 **A local gate disagreeing with CI indicts your toolchain first.** CI builds its tools fresh from the pin; your build directory holds whatever it held last time.
 A stale binary takes no flag it does not know, prints plausible output, and names real files — nothing about the run looks wrong.
 Rebuild and re-run before reporting anything about the repository.
