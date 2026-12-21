@@ -111,6 +111,37 @@ Which test it names is decided by how far the process got in that window, which 
 That is why the artifact "does not reproduce" on an idle machine.
 Read the verdict line and the exit code before attributing a stack trace to the test it appears under, and close it off by installing the missing thing before any test runs.
 
+## A run that spans machine sleep
+
+**Check whether the machine slept before blaming anything for a run that hung or crawled.** The question applies to any local run over a period when the machine could have slept: overnight, a laptop on battery, a closed lid, a gap between turns.
+Ask it before naming the code, the test, the load or another change.
+
+The tell is wall time far above CPU time.
+Load and waiting on I/O produce the same gap, so the comparison raises the question and cannot answer it.
+Timing the unit alone does not answer it either: a unit that is fast standalone fits a slept-through run as well as a loaded one.
+
+The power log answers it.
+On macOS that is `pmset -g log`, which runs to megabytes, so cut it to the run's window.
+Comparing whole timestamps lets the window cross midnight:
+
+```bash
+pmset -g log | awk '$0 >= "2026-12-13 22:00" && $0 < "2026-12-14 12:00" && /Entering Sleep state|DarkWake/'
+```
+
+An `Entering Sleep state` line ends with the seconds until the next wake, so those figures add up to the time asleep.
+`DarkWake` is a brief wake with the display off, often followed by another sleep within a minute.
+
+**An empty window means no sleep only if the log reaches back that far.** The log is pruned, and a window older than its first entry prints nothing whether or not the machine slept.
+Read the first entry's date before believing the silence:
+
+```bash
+pmset -g log | grep -m1 '^20'
+```
+
+With sleep in the window, the run's duration is evidence of nothing, and neither is a timeout that fired in it.
+Time the unit again while the machine is awake before naming a cause.
+Sleep does not clear the other suspects: a run can be slept through and overloaded at once, and only the awake timing shows what is left to explain.
+
 ## Clocks
 
 **Never assert on wall-clock time you actually spent.** A bound on real elapsed seconds is least reliable exactly where it is cheapest to write — in the most load-contended tier, inside a run that is already saturating the machine.

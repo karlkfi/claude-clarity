@@ -114,7 +114,7 @@ Every one of them feeds the procedure that stays here:
 
 ## 4. When the signal moves in time
 
-Before re-running a flake, calling a race fixed, or trusting a figure taken under load, read [`references/timing-and-concurrency.md`](references/timing-and-concurrency.md).
+Before re-running a flake, calling a race fixed, explaining a run that hung or crawled, or trusting a figure taken under load, read [`references/timing-and-concurrency.md`](references/timing-and-concurrency.md).
 You leave it holding synchronization gaps between participants and between cached and direct readers, pinning a process whose signal comes out of its memory, virtual clocks, and calibrating a throwaway load harness.
 
 Flakes, races, and anything measured under load.
@@ -125,6 +125,7 @@ The move is the same, but the signal is not stable, so "I ran it again and it pa
 - **Wait on the same signal you assert on.** Two effects of one operation almost never land together, so blocking on the earlier and reading the later races a real gap that no timeout closes.
   Ask which component has to observe the state for the assertion to mean what it claims.
 - **Time the unit alone before believing "under load".** Slow under the full gate and fast standalone is the load story; slow both ways is not.
+- **Check whether the machine slept before blaming anything for a run that hung or crawled.** If it could have slept during the run, read the power log for that window (`pmset -g log` on macOS); after a sleep the run's duration is evidence of nothing, so time the unit again awake.
 - **Repetition shares process-global state.** A test asserting an absolute value on a global counter or registry passes once and fails from the second repetition on.
   The tell is the inverse of a flake's: any load, always at repetition ≥ 2, `actual = expected × count`.
 - **A stress loop measures the host too.** Long single-process repetition exhausts ports, file descriptors, or pool slots far from the cause.
