@@ -169,6 +169,20 @@ Redone with a precondition asserting the file had actually changed, the arms sep
 Measured 2026-08-25: a session delegated a claim as "re-derive independently, and file nothing if it refutes", and the run came back confirming the defect and refuting the stated mechanism.
 The real consequence was worse than either of the two sessions that raised it had concluded, and worse in the direction that sounds safe.
 
+## 4. When the signal moves in time
+
+### Check whether the machine slept before blaming anything for a run that hung or crawled
+
+On the night of 2026-12-13 to 14, test gates in several sessions working on `claude-pr-sentinel` stopped making progress for hours.
+One worker guessed at a test hang on `main`, and the session coordinating them misread the slowdown at first too.
+`pmset -g log` showed the Mac on battery and entering sleep 39 times between 00:53 and 12:03, asleep for 39,627 of those 40,196 seconds.
+Re-running the suspect tests on `main` gave 3.9 s of test time against 17m45s of wall time and 0.36 s of CPU.
+Several suites running at once had also pushed the load to about 120, so sleep was the main cause and not the only one.
+
+The log was read again for this entry on 2026-12-20 at 23:43, and its first line was stamped 2026-12-13 23:43.
+That is exactly seven days, which suggests a rolling week.
+If so, the same query a day later returns nothing for that night, and reads as a Mac that stayed awake.
+
 ## 5. Explaining behaviour
 
 ### Name what the probe would show if the hypothesis were false, before running it
