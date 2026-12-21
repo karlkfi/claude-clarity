@@ -41,7 +41,7 @@ check() {
 # expect NAME PATTERN — assert the last captured output matches PATTERN.
 expect() {
     local name="$1" pat="$2"
-    if printf '%s' "$out" | grep -qE "$pat"; then
+    if grep -qE "$pat" <<<"$out"; then
         pass=$((pass + 1))
     else
         printf 'FAIL %s: output does not match /%s/\n' "$name" "$pat" >&2
@@ -53,7 +53,7 @@ expect() {
 # reject NAME PATTERN — assert the last captured output does NOT match.
 reject() {
     local name="$1" pat="$2"
-    if printf '%s' "$out" | grep -qE "$pat"; then
+    if grep -qE "$pat" <<<"$out"; then
         printf 'FAIL %s: output unexpectedly matches /%s/\n' "$name" "$pat" >&2
         printf '%s\n' "$out" | sed 's/^/     /' >&2
         fail=1
