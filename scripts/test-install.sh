@@ -40,7 +40,7 @@ check() {
 # expect NAME PATTERN — assert the last captured output matches PATTERN.
 expect() {
     local name="$1" pat="$2"
-    if printf '%s' "$out" | grep -qE "$pat"; then
+    if grep -qE "$pat" <<<"$out"; then
         pass=$((pass + 1))
     else
         printf 'FAIL %s: output does not match /%s/\n' "$name" "$pat" >&2
@@ -77,7 +77,7 @@ expect 'reports the styles section' '^== output styles'
 
 # install-skills.sh tells a direct caller that the styles are a separate run.
 # Here they are the next thing this script does.
-if printf '%s' "$out" | grep -q 'skills only'; then
+if grep -q 'skills only' <<<"$out"; then
     printf 'FAIL the skills-only pointer is suppressed under install.sh\n' >&2
     fail=1
 else
